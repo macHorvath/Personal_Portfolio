@@ -1,0 +1,595 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Engineering Files</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+:root {
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --paper: #f3f3f3;
+  --ink: #0d0d0d;
+  --soft: #4f4f4f;
+  --faint: #b9b9b9;
+
+  --vh: 100svh;
+  --tabh: 32px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #0c0c0c; --ink: #eeeeee; --soft: #a0a0a0; --faint: #444444; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --paper: #0c0c0c; --ink: #eeeeee; --soft: #a0a0a0; --faint: #444444; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { scrollbar-gutter: stable; scroll-snap-type: y proximity; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 14px/1.5 var(--mono); -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.caps { font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.plate { display: inline-block; background: var(--ink); color: var(--paper); padding: 3px 9px; font-weight: 600; }
+
+.track { position: relative; height: calc(var(--vh) * 5.2); }
+.marker { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; }
+.stage { position: sticky; top: 0; height: var(--vh); width: min(780px, 100%); margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+.top { flex: none; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.top .plate { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+.hint { transition: opacity .3s; white-space: nowrap; color: var(--soft); }
+.hint.gone { opacity: 0; }
+
+.cab { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.opening { flex: 1; min-height: 0; position: relative; overflow: hidden; isolation: isolate; margin: 0 3%; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.rim { flex: none; height: 14px; border: 2px solid var(--ink); border-radius: 7px; background: var(--paper); position: relative; z-index: 2; }
+.panel {
+  flex: none; height: clamp(84px, 15vh, 124px); margin: 0 1.5%; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 16px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 14px;
+}
+.holder {
+  width: min(330px, 74%); padding: 6px 14px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 2px solid var(--ink); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--ink);
+  font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.handle { width: 124px; height: 18px; border: 2px solid var(--ink); border-radius: 10px; box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--ink); }
+
+.foot { flex: none; height: 96px; padding: 12px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 310px); gap: 20px; align-items: end; }
+.foot p { margin: 0; color: var(--soft); max-width: 48ch; }
+.tbl { margin: 0; border: 2px solid var(--ink); display: grid; grid-template-columns: 64px minmax(0, 1fr); }
+.tbl dt, .tbl dd { margin: 0; padding: 2px 10px; border-top: 1px solid var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbl dt:first-of-type, .tbl dd:nth-of-type(1) { border-top: 0; }
+.tbl dt { border-right: 1px solid var(--ink); }
+.tbl dd { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+
+.card {
+  position: absolute; left: 3%; right: 5%; top: 0; height: 600px; background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 16px 16px 0 0; cursor: pointer; will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.card.is-active { box-shadow: 9px 0 0 var(--ink); }
+.card:focus-visible { outline-offset: -8px; }
+.tab {
+  position: absolute; left: var(--tabx); top: calc(-2px - var(--tabh)); height: calc(var(--tabh) + 2px); width: clamp(108px, 34%, 240px);
+  display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--paper);
+  border: 2px solid var(--ink); border-bottom: 0; border-radius: 13px 13px 0 0;
+  font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+.tab span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tab b { font-weight: 500; opacity: .6; }
+.card.is-active .tab { background: var(--ink); color: var(--paper); }
+.in { position: absolute; inset: 0; padding: 20px 26px; opacity: var(--peek, 1); overflow: hidden; }
+.in .meta { display: flex; align-items: center; gap: 12px; color: var(--soft); }
+.in h2 { margin: 16px 0 0; font: 600 clamp(22px, 3.8vw, 36px)/1.35 var(--mono); text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+.in h2 span { background: var(--ink); color: var(--paper); padding: 2px 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.in .dots { border-top: 2px dotted var(--ink); margin: 20px 0 14px; }
+.in p { margin: 0; font: 400 15px/1.55 var(--sans); max-width: 52ch; }
+.pull { display: inline-block; margin-top: 16px; border: 2px solid var(--ink); padding: 8px 12px; font: 600 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.card.is-active:hover .pull { background: var(--ink); color: var(--paper); }
+
+.sheet { position: fixed; inset: 0; z-index: 1000; background: var(--paper); overflow: auto; overscroll-behavior: contain;
+  opacity: 0; transition: opacity .25s; }
+.sheet.open { opacity: 1; }
+.sheet:focus-visible { outline: none; }
+.sheet-top {
+  position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 2px solid var(--ink);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.close { padding: 8px 12px; background: transparent; border: 2px solid var(--ink); cursor: pointer; font: 600 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.close:hover { background: var(--ink); color: var(--paper); }
+.page { width: min(780px, 100%); margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-left, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)); }
+.frame { border: 2px solid var(--ink); border-radius: 16px; padding: 8px; }
+.frame-in { border: 2px solid var(--ink); border-radius: 10px; padding: 8px; }
+.frame-dot { border: 2px dotted var(--ink); padding: clamp(18px, 4vw, 36px); }
+.page .meta { color: var(--soft); }
+.page h1 { margin: 16px 0 28px; font: 600 clamp(28px, 6vw, 50px)/1.3 var(--mono); text-transform: uppercase; letter-spacing: -.015em; text-wrap: balance; }
+.page h1 span { background: var(--ink); color: var(--paper); padding: 2px 12px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.page h2 { display: inline-block; margin: 40px 0 14px; background: var(--ink); color: var(--paper); padding: 4px 10px; font: 600 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.page p { margin: 0 0 16px; font: 400 17px/1.65 var(--sans); max-width: 62ch; }
+.facts, .contacts { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.facts div, .contacts li { padding: 8px 12px; min-width: 0; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 4px 0 0; font-weight: 500; overflow-wrap: anywhere; }
+ul.did { margin: 0; padding: 0; list-style: none; max-width: 62ch; font: 400 17px/1.6 var(--sans); }
+ul.did li { position: relative; padding: 0 0 10px 28px; }
+ul.did li::before { content: "+"; position: absolute; left: 4px; font: 600 15px/1.8 var(--mono); }
+.note { color: var(--soft); border: 2px dotted var(--ink); padding: 12px 14px; }
+.results { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.results div { background: var(--ink); color: var(--paper); padding: 14px; }
+.results dd { margin: 0; font: 600 28px/1.1 var(--mono); }
+.results dt { margin-top: 6px; opacity: .8; }
+figure { margin: 30px 0 0; }
+figure img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); }
+.ph {
+  position: relative; aspect-ratio: 3 / 2; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; padding: 12px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px), var(--ink) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px), var(--ink) calc(50% + 1px), transparent calc(50% + 1px)),
+    var(--paper);
+}
+.ph span { background: var(--paper); border: 2px solid var(--ink); padding: 4px 10px; text-align: center; max-width: 90%; }
+figcaption { margin-top: 8px; color: var(--soft); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
+.pair.one { grid-template-columns: 1fr; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.gallery figure { margin: 0; min-width: 0; }
+figure img { cursor: zoom-in; }
+.zoom { position: fixed; inset: 0; z-index: 1100; background: var(--paper); overflow: auto; cursor: zoom-out; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 32px; }
+.zoom-top { position: sticky; top: 0; background: var(--paper); border-bottom: 2px solid var(--ink); padding: calc(10px + env(safe-area-inset-top, 0px)) 0 10px; margin-bottom: 16px; display: flex; justify-content: space-between; gap: 16px; }
+.zoom img { display: block; width: min(1200px, 100%); margin: 0 auto; border: 2px solid var(--ink); }
+.pair { align-items: start; }
+.pair figure { margin: 0; min-width: 0; }
+.courses { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.courses li { padding: 12px 14px 2px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); min-width: 0; }
+.c-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.c-head .plate { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; }
+.c-term { color: var(--soft); }
+.c-name { margin: 8px 0 4px; font: 600 16px/1.3 var(--mono); }
+.courses p { margin: 0 0 12px; font-size: 16px; }
+.contacts li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 12px; }
+.contacts .c-l { flex: 0 0 90px; color: var(--soft); }
+.contacts .c-v { flex: 1 1 200px; min-width: 0; font: 600 18px/1.3 var(--mono); overflow-wrap: anywhere; }
+.contacts a.c-v { text-decoration: underline; text-underline-offset: 4px; }
+.copy { padding: 7px 11px; background: transparent; border: 2px solid var(--ink); cursor: pointer; font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.copy:hover { background: var(--ink); color: var(--paper); }
+.d-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 48px; }
+.nav-btn { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; text-align: left; cursor: pointer; background: transparent; border: 2px solid var(--ink); min-width: 0; }
+.nav-btn:hover { background: var(--ink); color: var(--paper); }
+.nav-btn span:last-child { font: 600 14px/1.2 var(--mono); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-btn.next { text-align: right; }
+
+@media (max-width: 719px) {
+  :root { --tabh: 28px; }
+  .top { height: 46px; }
+  .foot { grid-template-columns: minmax(0, 1fr); height: 88px; }
+  .foot p { display: none; }
+  .in { padding: 16px 18px; }
+  .in p { font-size: 14px; }
+  .tab { padding: 0 10px; font-size: 11px; width: 42%; }
+  .tab b { display: none; }
+  .pair, .gallery { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sheet, .hint { transition: none; } }
+</style>
+
+<div class="track" id="track">
+  <div class="stage" id="stage">
+    <header class="top">
+      <span class="plate" id="who"></span>
+      <span class="hint caps" id="hint">Scroll to flip &darr;</span>
+    </header>
+    <div class="cab">
+      <div class="opening" id="opening"></div>
+      <div class="rim"></div>
+      <div class="panel">
+        <div class="holder" id="holder"></div>
+        <div class="handle" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="foot">
+      <p class="caps">University of Pittsburgh.<br>Computer engineering and mathematics.<br>Scroll to flip through the drawer.<br>Select the card in hand to open it.</p>
+      <dl class="tbl caps">
+        <dt>File</dt><dd id="t-file"></dd>
+        <dt>Type</dt><dd id="t-type"></dd>
+        <dt>Year</dt><dd id="t-year"></dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<div class="zoom" id="zoom" hidden><div class="zoom-top caps"><span id="zoom-cap"></span><span>Click to close &times;</span></div><img id="zoom-img" alt=""></div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <div class="sheet-top">
+    <span class="plate caps" id="s-code"></span>
+    <button class="close" id="close" type="button">Close &times;</button>
+  </div>
+  <div class="page" id="page"></div>
+</div>
+
+<script>
+const NAME = 'Mac Horvath';
+
+const FILES = [
+  {
+    slug: 'file-01', code: 'A-01', tab: 'MNIST classifier', title: 'MNIST Digit Classifier', kicker: 'Machine learning', year: '2026',
+    line: 'Five models on handwritten digits, from a plain neural network to a custom residual network, built to learn PyTorch.',
+    facts: [['Context', 'Research with Murat Akcakaya and Ege Ozkoc'], ['Purpose', 'Learning PyTorch and machine learning'], ['Best result', '99.33% test accuracy'], ['Stack', 'Python, PyTorch, CUDA']],
+    summary: [
+      'I built this as practice during research with Murat Akcakaya and Ege Ozkoc, to learn how PyTorch and machine learning work. MNIST has 60,000 training images and 10,000 test images of handwritten digits.',
+      'I started with a plain fully connected network, then tested how model size and architecture change accuracy, and finished with a custom residual network.'
+    ],
+    did: ['Trained a 784-128-10 baseline, then checked that doubling the hidden layer to 256 neurons barely helped (97.46% to 97.57%).', 'Built a two-layer CNN and larger versions, all trained with Adam at a learning rate of 0.001 and a batch size of 64.', 'Built a residual network of 635,946 parameters with batch norm and shortcut connections, and trained it on an RTX 4080 GPU with a 55,000 / 5,000 train and validation split.'],
+    results: [['Fully connected', '97.46%'], ['Best CNN, test', '99.33%'], ['Test error', '2.54% to 0.67%'], ['Residual net, validation', 'About 99.4%']],
+    photos: [{ src: 'img/code-mnist-fc.jpg', caption: 'The fully connected network, from mnist_cnn_experiment.ipynb' }, { src: 'img/code-mnist-cnn.jpg', caption: 'A convolutional network, from mnist_cnn_experiment.ipynb', wide: true }, { src: 'img/code-mnist-resnet.jpg', caption: 'The residual network, from mnist_resnet_experiment.ipynb' }],
+    more: []
+  },
+  {
+    slug: 'file-02', code: 'A-02', tab: 'ECG detector', title: 'ECG Heart Attack Detector', kicker: 'Medical machine learning', year: '2026',
+    line: 'A recreation of research findings on detecting heart attacks in 12-lead ECGs with machine learning.',
+    facts: [['Context', 'Research with Murat Akcakaya and Ege Ozkoc'], ['Data', 'PTB-XL, 14,981 ECGs'], ['Model', '107,074 parameters'], ['Stack', 'Python, PyTorch, scikit-learn']],
+    summary: [
+      'As a practice project during research with Murat Akcakaya and Ege Ozkoc, I recreated their findings on identifying myocardial infarction (heart attacks) from ECG signals using machine learning.',
+      'The PTB-XL dataset has 21,799 ECGs. I kept the 14,981 labeled clearly normal (9,513) or heart attack (5,468) and dropped the ambiguous ones.'
+    ],
+    did: ['Loaded the 12-lead, 10-second signals at 100 Hz and cached them for fast reloads.', 'Used the dataset’s recommended folds: 1 to 8 to train, 9 to validate and 10 to test.', 'Designed a network with residual blocks that scan along time within each lead, then a layer that combines all 12 leads.', 'Trained with early stopping on validation loss and saved the best checkpoint.'],
+    results: [['Validation accuracy', '92.4%'], ['Parameters', '107,074'], ['Training time', '12 min on CPU']],
+    photos: [{ src: 'img/ecg-examples.png', caption: 'Example normal and heart attack ECGs (leads I, II, III)' }, { src: 'img/ecg-training-curves.png', caption: 'Training and validation loss and accuracy', wide: true }, { src: 'img/code-ecg-labels.jpg', caption: 'Labeling each ECG as normal or heart attack, from ECG_SMART_NET.ipynb' }],
+    more: []
+  },
+  {
+    slug: 'file-03', code: 'A-03', tab: 'Gym counter', title: 'Raspberry Pi Gym Counter', kicker: 'Design concept', year: 'Fall 2026',
+    line: 'A concept for a Raspberry Pi camera that counts gym occupancy, with a wall mount and a dashboard mock-up for students.',
+    facts: [['Context', 'ENG 11 group project, University of Pittsburgh'], ['Concept', 'Raspberry Pi with a Pi camera counts gym occupancy'], ['Tools', 'Fusion 360, Blender, HTML'], ['Status', 'Design concept, not built']],
+    summary: [
+      'For my ENG 11 course at the University of Pittsburgh, my group designed a concept for a gym occupancy counter: a Raspberry Pi with a Pi camera on a wall mount that counts how busy the gym is, and a dashboard that shows the result to students. I did all of the design work shown on this page myself. This is a design only. It was not built or tested.',
+      'The dashboard, called Pitt Rec Live, is a mock-up built in HTML. It lets students compare how full each of eight floors is, look up equipment, see busy and quiet times, and find alternative exercises when a machine is taken. It is designed around aggregate counts and does not identify individuals. All numbers on these screens are sample data.'
+    ],
+    did: ['Modeled a case for the Raspberry Pi and camera in Fusion 360, with a vented lid, port cutouts, screw posts, a round camera opening and a mounting plate, designed to be 3D printed.', 'Modeled a swivel wall mount: a wall plate with four screw holes, an arm and a pivot joint, so the camera angle can be adjusted.', 'Rendered the individual parts and the assembled unit.', 'Built the dashboard mock-up in HTML with floor occupancy for eight floors, color-coded traffic levels, an equipment directory, hourly and weekly trends, and exercise alternatives.', 'Marked the sample data clearly and wrote down what a live version would need: stored readings across days, a last-updated time, and a separate data source for equipment availability.'],
+    results: [['Floors in the mock-up', '8 (floors 2 to 9)'], ['Dashboard pages', '6'], ['Parts modeled', '5']],
+    galleryTitle: 'Dashboard mock-up',
+    photos: [
+      { src: 'img/gym-assembled.jpg', caption: 'Case on its swivel wall mount (render)' },
+      { src: 'img/gym-parts-side.jpg', caption: 'The five modeled parts, side view (render)', wide: true },
+      { src: 'img/gym-parts-top.jpg', caption: 'The five modeled parts, bottom view (render)' },
+      { src: 'img/dash-home.jpg', caption: 'Home: occupancy overview (sample data)' },
+      { src: 'img/dash-floors.jpg', caption: 'Floors: eight floors compared (sample data)' },
+      { src: 'img/dash-trends.jpg', caption: 'Trends: quiet and busy times (sample data)' },
+      { src: 'img/dash-equipment.jpg', caption: 'Equipment directory' },
+      { src: 'img/dash-alternatives.jpg', caption: 'Alternatives when equipment is taken' },
+      { src: 'img/dash-about.jpg', caption: 'About: how the information works' }
+    ],
+    more: []
+  },
+  {
+    slug: 'file-04', code: 'A-04', tab: 'Volunteering', title: 'FASINARM Volunteering', kicker: 'Community service', year: 'Grades 10 to 11',
+    line: 'Volunteer teacher’s assistant and project lead at an Ecuadorian school for children with Down syndrome, where I led a small park project.',
+    facts: [['Role', 'Teacher’s assistant and project lead'], ['Organization', 'FASINARM, Ecuador'], ['Time', '20 hours a week, 3 weeks a year, during school breaks'], ['Status', 'Ongoing']],
+    summary: [
+      'I volunteered at an Ecuadorian school for children with Down syndrome and severe learning disabilities, working as a teacher’s assistant and project lead. I worked about 20 hours a week for 3 weeks each year, during school breaks, and the work is ongoing.',
+      'As project lead, I led a small park project for the school’s students. We raised the money ourselves, and after explaining that the funds were dedicated to the park, we asked the school what it needed most. The park was built the summer of 11th grade.'
+    ],
+    did: ['Worked as a teacher’s assistant, supporting children with Down syndrome and severe learning disabilities.', 'Raised the money for the park independently.', 'Asked the school what it needed most, then planned the park around its answer.', 'Painted goal lines and materials on the walls.', 'Installed miniature basketball and soccer courts.', 'Donated extra balls for the students.'],
+    results: [['Per week', '20 hours'], ['Per year', '3 weeks'], ['Park built', 'Summer of 11th grade']],
+    photos: [{ src: 'img/fasinarm-students.jpg', caption: '• Standing with the kids in front of the future park grounds. (Photo: @fasinarm on Instagram)' }, { src: 'img/fasinarm-school.jpg', caption: 'The FASINARM school grounds. Photo: @fasinarm on Instagram' }, { src: 'img/fasinarm-classroom.jpg', caption: 'In the classroom at FASINARM. Photo: @fasinarm on Instagram' }],
+    more: []
+  },
+  {
+    slug: 'file-05', code: 'A-05', tab: 'Complex numbers', title: 'Complex Number Calculator', kicker: 'Personal project', year: '2026',
+    line: 'A Python class that does complex number arithmetic from scratch, with a unit test suite.',
+    facts: [['Context', 'Personal project'], ['Language', 'Python'], ['Tests', 'unittest'], ['Status', 'In progress']],
+    summary: [
+      'A personal project to build complex number arithmetic from scratch in Python, without using a library for the math. A Complex class stores a real and an imaginary part and supports the operations you would do by hand on a complex number.',
+      'I wrote a unit test suite alongside the code, with one or more checks for each operation, including the error cases.'
+    ],
+    did: [
+      'Wrote a Complex class with addition, subtraction, multiplication and division, which accepts plain numbers as well as complex numbers.',
+      'Added magnitude, conjugate and argument, using atan2 so the angle lands in the right quadrant.',
+      'Added polar form and an exponential form of the number.',
+      'Printed numbers the way they are written on paper, such as 3 - 4i, 3 + i and -i.',
+      'Raised clear errors for unsupported inputs, such as the argument of zero.',
+      'Wrote 15 unit tests covering creation, printing, arithmetic, division by zero, magnitude, conjugate, argument, polar form and exponential form.'
+    ],
+    results: [['Unit tests', '15'], ['Arithmetic operations', '4'], ['Other functions', '5']],
+    photos: [{ src: 'img/code-complex.jpg', caption: 'complex.py: multiplication, division, magnitude, conjugate, argument and polar form' }, { src: 'img/code-tests-arithmetic.jpg', caption: 'test_complex.py: multiplication and division tests', wide: true }, { src: 'img/code-tests-polar.jpg', caption: 'test_complex.py: magnitude, conjugate, argument and polar tests' }],
+    more: []
+  },
+  {
+    slug: 'file-06', code: 'A-06', tab: 'Academics', title: 'Research, Clubs and Awards', kicker: 'Academics', year: 'High school',
+    line: 'University research in Ecuador, a math olympiad club I founded, and academic awards.',
+    facts: [['Research', 'Universidad Técnica Particular de Loja'], ['Competition', 'Ecuadorian Math Olympics'], ['Awards and programs', '5'], ['Years', 'Grades 10 to 12']],
+    summary: [
+      'Before college I worked on academics outside my regular classes. In grade 10 I was a research intern at a university in Ecuador, where I joined undergraduate computer science classes and labs, and I competed in the Ecuadorian Math Olympics and founded a club to help other students prepare.',
+      'This file also lists the academic awards and programs I earned in high school.'
+    ],
+    courseGroups: [
+      { title: 'Research and clubs', items: [
+        { code: 'Research', name: 'Research Intern, Universidad Técnica Particular de Loja', term: 'Grade 10 · 35 hours a week, 2 weeks a year', text: 'Joined undergraduate classes and labs in computer science. Applied university coursework to my chemistry class by creating a Gibbs free energy calculator.' },
+        { code: 'Math', name: 'Founder and Competitor, Olimpiada Matemática Ecuatoriana and InterAmerican Academy', term: 'Grade 10 · 2 hours a week, 10 weeks a year', text: 'Participated in the Ecuadorian Math Olympics. Founded a club to help students prepare for mathematical thinking at a competitive level.' }
+      ] },
+      { title: 'Awards and programs', items: [
+        { code: 'Award', name: 'Global Seal of Biliteracy', term: 'Grade 12 · School', text: '' },
+        { code: 'Award', name: 'President’s Academic Excellence Award', term: 'Grade 10 · School', text: '' },
+        { code: 'Award', name: 'AP Scholar with Distinction', term: 'Grade 10', text: '' },
+        { code: 'Award', name: 'S.H.A.R.K. Award', term: 'Grade 10 · School', text: 'Safe, Honest, Accountable, Respectful, Kind.' },
+        { code: 'Program', name: 'NYLF Engineering', term: 'George Mason University', text: 'National Youth Leadership Forum, engineering program.' }
+      ] }
+    ],
+    results: [],
+    photos: [],
+    more: []
+  },
+  {
+    slug: 'file-07', code: 'A-07', tab: 'Coursework', title: 'Relevant Coursework', kicker: 'Coursework', year: 'Freshman year',
+    line: 'Math, engineering, physics and programming courses behind the projects, at the University of Pittsburgh.',
+    facts: [['School', 'University of Pittsburgh'], ['Studying', 'Computer engineering and mathematics'], ['Term', 'First semester, freshman year']],
+    summary: [
+      'I started at the University of Pittsburgh with the full calculus sequence already completed through transfer credit. This first year I am taking engineering, discrete mathematics and physics. These are the courses most relevant to computer engineering and mathematics.'
+    ],
+    courseGroups: [
+      { title: 'Courses', items: [
+        { code: 'MATH 0413', name: 'Introduction to Theoretical Mathematics', term: 'Spring 2027 · 4 credits', text: 'A proof-writing course on the rigorous foundations of calculus, covering logic, induction, the real numbers, sequences and convergence.' },
+        { code: 'MATH 0220, 0230, 0240', name: 'Analytic Geometry and Calculus 1 to 3', term: 'Transfer credit · 12 credits', text: 'The full calculus sequence, completed before starting at Pitt.' },
+        { code: 'MATH 0290', name: 'Differential Equations', term: 'Fall 2026 · 3 credits', text: 'Equations that describe how systems change over time, used across engineering and science.' },
+        { code: 'MATH 0480', name: 'Applied Discrete Mathematics', term: 'Fall 2026 · 3 credits', text: 'The math behind computer science and computer engineering: counting, logic, induction, number theory and graph theory.' },
+        { code: 'PHYS 0174, 0175', name: 'Basic Physics for Science and Engineering 1 and 2', term: 'Fall 2026 and Spring 2027 · 8 credits', text: 'A two-term physics sequence for science and engineering majors, taught alongside calculus. The first term covers mechanics and waves.' },
+        { code: 'CCAC', name: 'Programming in C', term: 'Community College of Allegheny County', text: 'An introduction to programming in C. Pitt did not accept the credits.' },
+        { code: 'ENGR 0012', name: 'Introduction to Engineering Computing', term: 'Spring 2027 · 3 credits', text: 'Program design, development and debugging, using MATLAB and C.' },
+        { code: 'ENGR 0011', name: 'Introduction to Engineering Analysis', term: 'Fall 2026 · 3 credits', text: 'Engineering problem solving and data analysis with tools like Excel and MATLAB, plus a team project and presentation. My group’s project was the Raspberry Pi Gym Counter.' },
+        { code: 'AP Computer Science A', name: 'Java programming and object-oriented design', term: 'Exam score: 3', text: 'Pitt did not award credit for this exam.' }
+      ] }
+    ],
+    results: [],
+    photos: [],
+    more: []
+  },
+  {
+    slug: 'contact', code: 'A-08', tab: 'Contact', title: 'How to Reach Me', kicker: 'Contact', year: 'Now', contact: true,
+    line: 'Freshman studying computer engineering and mathematics at the University of Pittsburgh.',
+    facts: [['School', 'University of Pittsburgh'], ['Studying', 'Computer engineering and mathematics'], ['Status', 'Freshman, first semester']],
+    summary: [
+      'I am a first-semester freshman at the University of Pittsburgh studying computer engineering and mathematics. I am looking for roles in computer science, computer engineering and general technology. I speak English and Spanish, program in Python, C and Java, and have worked with PyTorch, Fusion 360, Blender and HTML. The fastest way to reach me is email.',
+      'I am happy to walk through any file in this drawer in more detail, or to talk about work that is not listed here.'
+    ],
+    did: [], results: [],
+    photos: [{ src: 'img/portrait.jpg', caption: 'Mac Horvath' }],
+    contacts: [
+      { label: 'Email', value: 'macxhorvath@gmail.com', copy: true },
+      { label: 'LinkedIn', value: 'linkedin.com/in/mac-horvath-413aab40b', href: 'https://www.linkedin.com/in/mac-horvath-413aab40b' },
+      { label: 'GitHub', value: 'github.com/macHorvath', href: 'https://github.com/macHorvath' }
+    ],
+    more: []
+  }
+];
+
+(function () {
+  const N = FILES.length;
+  const root = document.documentElement;
+  const track = document.getElementById('track');
+  const stage = document.getElementById('stage');
+  const opening = document.getElementById('opening');
+  const sheet = document.getElementById('sheet');
+  const page = document.getElementById('page');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = (n) => String(n).padStart(2, '0');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  document.getElementById('who').textContent = NAME;
+
+  opening.innerHTML = FILES.map((f, i) => `
+    <div class="card" role="button" tabindex="0" data-i="${i}" style="--tabx:${i % 2 ? '46%' : '0%'}">
+      <div class="tab"><b>${esc(f.code)}</b><span>${esc(f.tab)}</span></div>
+      <div class="in">
+        <div class="meta caps"><span class="plate">${esc(f.code)}</span><span>${esc(f.kicker)} &middot; ${esc(f.year)}</span></div>
+        <h2><span>${esc(f.title)}</span></h2>
+        <div class="dots"></div>
+        <p>${esc(f.line)}</p>
+        <span class="pull">Open file &rarr;</span>
+      </div>
+    </div>`).join('');
+  const cards = Array.from(opening.querySelectorAll('.card'));
+  const markers = FILES.map(() => { const m = document.createElement('div'); m.className = 'marker'; track.appendChild(m); return m; });
+  const hint = document.getElementById('hint');
+
+  let vh = window.innerHeight, step = 1, tabH = 32, rowH = 32, openH = 500, n = 2, cardTop = 100, frontBase = 400;
+  function geometry() {
+    tabH = window.innerWidth < 720 ? 28 : 32;
+    rowH = tabH;
+    root.style.setProperty('--tabh', tabH + 'px');
+    openH = opening.clientHeight || 500;
+    n = clamp(Math.floor((openH - 2 * tabH - 300) / (2 * rowH)), 1, 4);
+    cardTop = tabH + 2 + n * rowH;
+    frontBase = Math.max(openH - n * rowH, cardTop + 140);
+    cards.forEach((c) => { c.style.height = openH + 'px'; });
+  }
+  function layout() {
+    vh = window.innerHeight || 700;
+    step = Math.round(vh * 0.6);
+    root.style.setProperty('--vh', vh + 'px');
+    track.style.height = (vh + (N - 1) * step) + 'px';
+    markers.forEach((m, i) => { m.style.top = (i * step) + 'px'; });
+    geometry();
+  }
+  const trackTop = () => track.getBoundingClientRect().top + window.scrollY;
+  const target = () => clamp(-track.getBoundingClientRect().top / step, 0, N - 1);
+
+  let cur = 0, tgt = 0, raf = 0, activeIdx = -1, wanted = 0, lastGoto = 0;
+  const holder = document.getElementById('holder');
+  const tFile = document.getElementById('t-file'), tType = document.getElementById('t-type'), tYear = document.getElementById('t-year');
+
+  function setActive(a) {
+    activeIdx = a;
+    const f = FILES[a];
+    cards.forEach((el, i) => {
+      el.classList.toggle('is-active', i === a);
+      el.setAttribute('aria-label', (i === a ? 'Open file ' : 'Go to file ') + FILES[i].code + ', ' + FILES[i].title);
+    });
+    holder.textContent = f.code + '  ' + f.tab;
+    tFile.textContent = f.code + '  ' + pad(a + 1) + '/' + pad(N);
+    tType.textContent = f.kicker;
+    tYear.textContent = f.year;
+  }
+  function render(f) {
+    for (let i = 0; i < N; i++) {
+      const el = cards[i], d = i - f;
+      let y, op, z;
+      if (d > 0) {
+        y = cardTop - Math.min(d, n) * rowH;
+        op = d > n ? clamp(n + 1 - d, 0, 1) : 1;
+        z = 100 - d * 10;
+      } else {
+        const k = -d;
+        y = k <= 1 ? cardTop + (frontBase - cardTop) * k : frontBase + (Math.min(k, n) - 1) * rowH;
+        op = k > n ? clamp(n + 1 - k, 0, 1) : 1;
+        z = 200 + k * 10;
+      }
+      const hidden = op < 0.05;
+      el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+      el.style.opacity = op.toFixed(3);
+      el.style.zIndex = String(Math.round(z));
+      el.style.setProperty('--peek', clamp(1 - Math.abs(d) * 1.8, 0, 1).toFixed(3));
+      if (el._hidden !== hidden) { el._hidden = hidden; el.style.visibility = hidden ? 'hidden' : 'visible'; }
+    }
+    const a = Math.round(f);
+    if (a !== activeIdx) setActive(a);
+  }
+  function frame() {
+    raf = 0;
+    cur = reduce ? tgt : cur + (tgt - cur) * 0.2;
+    if (Math.abs(tgt - cur) < 0.002) cur = tgt;
+    render(cur);
+    if (cur !== tgt) raf = requestAnimationFrame(frame);
+  }
+  function onScroll() {
+    tgt = target();
+    if (!lastGoto || performance.now() - lastGoto > 900) wanted = Math.round(tgt);
+    hint.classList.toggle('gone', tgt > 0.15);
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function goto(i, instant) {
+    i = clamp(i, 0, N - 1);
+    wanted = i; lastGoto = performance.now();
+    window.scrollTo({ top: trackTop() + i * step, behavior: (reduce || instant) ? 'auto' : 'smooth' });
+  }
+
+  function activate(i) { if (i === Math.round(tgt)) openFile(i); else goto(i); }
+  opening.addEventListener('click', (e) => { const el = e.target.closest('.card'); if (el) activate(Number(el.dataset.i)); });
+  opening.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest('.card'); if (!el) return;
+    e.preventDefault(); activate(Number(el.dataset.i));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!zoom.hidden) { if (e.key === 'Escape') closeZoom(); return; }
+    if (openIdx !== -1) { if (e.key === 'Escape') closeFile(); return; }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (s) { e.preventDefault(); goto(wanted + s); }
+    else if (e.key === 'Home') { e.preventDefault(); goto(0); }
+    else if (e.key === 'End') { e.preventDefault(); goto(N - 1); }
+  });
+
+  function photo(p, num) {
+    const cap = p && p.caption ? esc(p.caption) : '';
+    if (p && p.src) return `<figure><img src="${esc(p.src)}" alt="${cap}" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+    return `<figure><div class="ph caps" role="img" aria-label="Photo placeholder"><span>Photo ${pad(num)}${cap ? ' &middot; ' + cap : ''}</span></div></figure>`;
+  }
+  function fileHTML(f, i) {
+    const prev = FILES[(i - 1 + N) % N], next = FILES[(i + 1) % N];
+    const ph = f.photos || [];
+    const more = f.more && f.more.length
+      ? f.more.map((p) => `<p>${esc(p)}</p>`).join('')
+      : '';
+    const contacts = f.contact ? `<h2>Where to find me</h2><ul class="contacts">${f.contacts.map((c, k) => `
+        <li><span class="c-l caps">${esc(c.label)}</span>
+        ${c.href ? `<a class="c-v" href="${esc(c.href)}" target="_blank" rel="noopener">${esc(c.value)}</a>` : `<span class="c-v" id="c-${k}">${esc(c.value)}</span>`}
+        ${c.copy ? `<button class="copy" type="button" data-target="c-${k}" data-text="${esc(c.value)}">Copy</button>` : ''}</li>`).join('')}</ul>` : '';
+    return `<div class="frame"><div class="frame-in"><div class="frame-dot">
+      <div class="meta caps">${esc(f.kicker)} &middot; ${esc(f.year)}</div>
+      <h1 id="s-title"><span>${esc(f.title)}</span></h1>
+      <dl class="facts">${f.facts.map(([k, v]) => `<div><dt class="caps">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <h2>${f.contact ? 'Hiring or collaborating' : 'Overview'}</h2>
+      ${f.summary.map((p) => `<p>${esc(p)}</p>`).join('')}
+      ${(f.courseGroups || []).map((g) => `<h2>${esc(g.title)}</h2><ul class="courses">${g.items.map((c) => `<li><div class="c-head"><span class="plate">${esc(c.code)}</span><span class="c-term caps">${esc(c.term)}</span></div><div class="c-name">${esc(c.name)}</div>${c.text ? `<p>${esc(c.text)}</p>` : ''}</li>`).join('')}</ul>`).join('')}
+      ${ph.length ? photo(ph[0], 1) : ''}
+      ${(f.did || []).length ? `<h2>${esc(f.didTitle || 'What I did')}</h2><ul class="did">${f.did.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${ph.length > 1 ? `<div class="pair${(ph[1] && ph[1].wide) || (ph[2] && ph[2].wide) ? ' one' : ''}">${photo(ph[1], 2)}${photo(ph[2], 3)}</div>` : ''}
+      ${ph.length > 3 ? `<h2>${esc(f.galleryTitle || 'More photos')}</h2><div class="gallery">${ph.slice(3).map((q, k) => photo(q, k + 4)).join('')}</div>` : ''}
+      ${(f.results || []).length ? `<h2>Results</h2><dl class="results">${f.results.map(([k, v]) => `<div><dd>${esc(v)}</dd><dt class="caps">${esc(k)}</dt></div>`).join('')}</dl>` : ''}
+      ${contacts}
+      ${more ? `<h2>More notes</h2>${more}` : ''}
+      <nav class="d-nav" aria-label="Other files">
+        <button class="nav-btn" type="button" data-i="${(i - 1 + N) % N}"><span class="caps">&larr; Previous</span><span>${esc(prev.title)}</span></button>
+        <button class="nav-btn next" type="button" data-i="${(i + 1) % N}"><span class="caps">Next &rarr;</span><span>${esc(next.title)}</span></button>
+      </nav>
+    </div></div></div>`;
+  }
+
+  let openIdx = -1, closeTimer = 0;
+  function setHash(h) { try { if (location.hash.slice(1) !== h) location.hash = h; } catch (e) { /* ignore */ } }
+  function openFile(i) {
+    clearTimeout(closeTimer);
+    const was = openIdx !== -1;
+    openIdx = i;
+    document.getElementById('s-code').textContent = 'File ' + FILES[i].code;
+    page.innerHTML = fileHTML(FILES[i], i);
+    sheet.scrollTop = 0;
+    if (Math.round(tgt) !== i) { goto(i, true); tgt = cur = i; render(cur); }
+    if (!was) {
+      sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('open');
+      stage.inert = true; root.style.overflow = 'hidden';
+      document.getElementById('close').focus({ preventScroll: true });
+    }
+    setHash(FILES[i].slug);
+  }
+  function closeFile() {
+    if (openIdx === -1) return;
+    openIdx = -1;
+    sheet.classList.remove('open'); stage.inert = false; root.style.overflow = '';
+    setHash('');
+    closeTimer = setTimeout(() => { sheet.hidden = true; }, reduce ? 0 : 300);
+    const t = cards[Math.round(tgt)]; if (t) t.focus({ preventScroll: true });
+  }
+  document.getElementById('close').addEventListener('click', closeFile);
+  const zoom = document.getElementById('zoom');
+  function openZoom(src, cap) { document.getElementById('zoom-img').src = src; document.getElementById('zoom-cap').textContent = cap || ''; zoom.hidden = false; zoom.scrollTop = 0; }
+  function closeZoom() { zoom.hidden = true; }
+  zoom.addEventListener('click', closeZoom);
+  page.addEventListener('click', (e) => {
+    const im = e.target.closest('figure img'); if (im) { openZoom(im.currentSrc || im.src, im.alt); return; }
+    const nav = e.target.closest('.nav-btn'); if (nav) { openFile(Number(nav.dataset.i)); return; }
+    const cp = e.target.closest('.copy'); if (cp) copyText(cp);
+  });
+  function copyText(btn) {
+    const done = (m) => { const old = btn.dataset.label || btn.textContent; btn.dataset.label = old; btn.textContent = m; setTimeout(() => { btn.textContent = old; }, 1600); };
+    let ok; try { ok = navigator.clipboard.writeText(btn.dataset.text); } catch (e) { ok = null; }
+    const selectIt = () => {
+      const node = document.getElementById(btn.dataset.target); if (!node) return;
+      const r = document.createRange(); r.selectNodeContents(node);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected');
+    };
+    if (ok && ok.then) ok.then(() => done('Copied'), selectIt); else selectIt();
+  }
+  function syncHash() {
+    let h = ''; try { h = location.hash.slice(1); } catch (e) { /* ignore */ }
+    const i = FILES.findIndex((f) => f.slug === h);
+    if (i >= 0) { if (openIdx !== i) openFile(i); } else if (openIdx !== -1) closeFile();
+  }
+  window.addEventListener('hashchange', syncHash);
+
+  layout();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { layout(); onScroll(); render(cur); });
+  tgt = cur = target(); wanted = Math.round(tgt); render(cur);
+  const start = FILES.findIndex((f) => '#' + f.slug === location.hash);
+  if (start >= 0) { goto(start, true); tgt = cur = start; render(cur); openFile(start); }
+})();
+</script>
+
+</body></html>
